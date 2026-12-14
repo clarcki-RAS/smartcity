@@ -19,6 +19,15 @@ export const signalementPriorityBadge = {
   Faible: "bg-green-100 text-green-700",
 };
 
+export const signalementCategoryLabel: Record<string, string> = {
+  VOIRIE: "Voirie",
+  ECLAIRAGE: "Éclairage public",
+  DECHETS: "Déchets / Propreté",
+  SECURITE: "Sécurité",
+  EAU: "Eau / Assainissement",
+  AUTRE: "Autre",
+};
+
 function normalizeText(value: string) {
   return value
     .replaceAll("Ã©", "é")
@@ -46,9 +55,11 @@ export function getSignalementMetadata(signalement: ApiSignalement) {
     return undefined;
   };
 
+  const categoryFromApi = signalement.category ? signalementCategoryLabel[signalement.category] : undefined;
+
   return {
     title: read("Titre") || signalement.description.split("\n").find(Boolean) || `Signalement #${signalement.id}`,
-    category: read("Catégorie", "CatÃ©gorie") || "Autre",
+    category: categoryFromApi || read("Catégorie", "CatÃ©gorie") || "Autre",
     priority: normalizePriority(read("Priorité", "PrioritÃ©") || "Moyenne"),
     details: lines.filter((line) => line && !line.startsWith("Titre:") && !line.startsWith("Catégorie:") && !line.startsWith("Priorité:")).join("\n"),
   };

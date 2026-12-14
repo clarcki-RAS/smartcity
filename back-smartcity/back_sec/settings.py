@@ -181,3 +181,10 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(days=7),#dev
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7)
 }
+
+ML_ENABLED = os.getenv("ML_ENABLED", "false").lower() == "true"
+ML_MODEL_PATH = os.getenv("ML_MODEL_PATH", "ml/artifacts/model.onnx")
+ML_LABELS_PATH = os.getenv("ML_LABELS_PATH", "ml/artifacts/labels.json")
+ML_CONFIDENCE_THRESHOLD = float(os.getenv("ML_CONFIDENCE_THRESHOLD", "0.60"))
+ML_TIMEOUT_SECONDS = float(os.getenv("ML_TIMEOUT_SECONDS", "2.0"))
+ML_MODEL_VERSION = os.getenv("ML_MODEL_VERSION", "mobilenetv3small-imagenet-v1")

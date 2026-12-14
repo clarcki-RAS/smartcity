@@ -27,7 +27,7 @@ class SignalementViewSet(UserQuerysetMixin,viewsets.ModelViewSet):
     serializer_class=SignalementSerializer
     queryset=Signalement.objects.all()
     filter_backends=[filters.SearchFilter]
-    search_fields=['status','description','created_at']
+    search_fields=['status','description','created_at','category']
     permission_classes=[custom_permissions.IsOwnerOrSuperUser]
 
 class ImageViewSet(viewsets.ModelViewSet):
@@ -39,12 +39,15 @@ class ImageViewSet(viewsets.ModelViewSet):
 class MlModelViewSet(viewsets.ModelViewSet):
     queryset=MlModel.objects.all().order_by("-created_at")
     serializer_class=MlModelSerializer
+    permission_classes=[custom_permissions.OnlySuperuserGet, IsAuthenticated]
     
 class PredictionViewSet(viewsets.ModelViewSet):
     queryset=Prediction.objects.all().order_by("-created_at")
     serializer_class= PredictionSerializer
+    permission_classes=[custom_permissions.OnlySuperuserGet, IsAuthenticated]
 
-class NotificationViewSet(viewsets.ModelViewSet,UserQuerysetMixin):
+class NotificationViewSet(UserQuerysetMixin, viewsets.ModelViewSet):
     queryset=Notification.objects.all()
     user_lookup_field = 'destinataire'
     serializer_class= NotificationSerializer
+    permission_classes=[IsAuthenticated, custom_permissions.IsOwnerOrSuperUser]

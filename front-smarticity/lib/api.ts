@@ -31,6 +31,10 @@ export type ApiSignalement = {
   status: ApiSignalementStatus;
   created_at: string;
   user: number;
+  category?: "VOIRIE" | "ECLAIRAGE" | "DECHETS" | "SECURITE" | "EAU" | "AUTRE";
+  category_confidence?: number | null;
+  category_needs_review?: boolean;
+  category_source?: "ML" | "FALLBACK" | "MANUAL";
   uploaded_images: ApiImage[];
 };
 

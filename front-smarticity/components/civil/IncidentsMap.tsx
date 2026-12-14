@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 
 const FIANARANTSOA_CENTER: [number, number] = [-21.4527, 47.0857];
 
-type Incident = ApiSignalement & ReturnType<typeof getSignalementMetadata>;
+type Incident = Omit<ApiSignalement, "category"> & ReturnType<typeof getSignalementMetadata>;
 
 function getMarkerPosition(incident: Incident, index: number): { position: [number, number]; isGps: boolean } {
   const gps = extractGpsPosition(incident.localisation);

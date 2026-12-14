@@ -40,7 +40,6 @@ export default function SignalementForm({ onCreated }: SignalementFormProps) {
 
   const [formData, setFormData] = useState({
     titre: "",
-    categorie: "",
     priorite: "",
     ville: "Fianarantsoa",
     quartier: "",
@@ -53,7 +52,7 @@ export default function SignalementForm({ onCreated }: SignalementFormProps) {
   const progress = (step / 3) * 100;
 
   const validateStep = () => {
-    if (step === 1 && (!formData.titre || !formData.categorie || !formData.priorite)) {
+    if (step === 1 && (!formData.titre || !formData.priorite)) {
       setError("Veuillez remplir tous les champs obligatoires.");
       return false;
     }
@@ -161,7 +160,6 @@ export default function SignalementForm({ onCreated }: SignalementFormProps) {
     try {
       const description = [
         `Titre: ${formData.titre}`,
-        `Catégorie: ${formData.categorie}`,
         `Priorité: ${formData.priorite}`,
         "",
         formData.description,
@@ -173,7 +171,17 @@ export default function SignalementForm({ onCreated }: SignalementFormProps) {
         images: files,
       });
 
-      setSuccess("Signalement envoyé avec succès.");
+      const detectedCategory = signalement.category || "AUTRE";
+      const categoryLabelMap: Record<string, string> = {
+        VOIRIE: "Voirie",
+        ECLAIRAGE: "Éclairage public",
+        DECHETS: "Déchets / Propreté",
+        SECURITE: "Sécurité",
+        EAU: "Eau / Assainissement",
+        AUTRE: "Autre",
+      };
+      const reviewNote = signalement.category_needs_review ? " (à revue manuelle)" : "";
+      setSuccess(`Signalement envoyé avec succès. Catégorie détectée: ${categoryLabelMap[detectedCategory] || "Autre"}${reviewNote}.`);
       onCreated?.(signalement);
       setStep(1);
       setFiles([]);
@@ -181,7 +189,6 @@ export default function SignalementForm({ onCreated }: SignalementFormProps) {
       setGpsAccuracy(null);
       setFormData({
         titre: "",
-        categorie: "",
         priorite: "",
         ville: "Fianarantsoa",
         quartier: "",
@@ -217,19 +224,9 @@ export default function SignalementForm({ onCreated }: SignalementFormProps) {
               onChange={(event) => setFormData({ ...formData, titre: event.target.value })}
             />
 
-            <Select value={formData.categorie} onValueChange={(value) => setFormData({ ...formData, categorie: value })}>
-              <SelectTrigger className="h-12">
-                <SelectValue placeholder="Catégorie" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Voirie">Voirie</SelectItem>
-                <SelectItem value="Éclairage public">Éclairage public</SelectItem>
-                <SelectItem value="Déchets / Propreté">Déchets / Propreté</SelectItem>
-                <SelectItem value="Sécurité">Sécurité</SelectItem>
-                <SelectItem value="Eau / Assainissement">Eau / Assainissement</SelectItem>
-                <SelectItem value="Autre">Autre</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="rounded-md border bg-slate-50 p-3 text-sm text-muted-foreground">
+              Catégorie détectée automatiquement à partir de la première image.
+            </div>
 
             <Select value={formData.priorite} onValueChange={(value) => setFormData({ ...formData, priorite: value })}>
               <SelectTrigger className="h-12">
@@ -312,7 +309,7 @@ export default function SignalementForm({ onCreated }: SignalementFormProps) {
               <span className="font-medium">Titre:</span> {formData.titre}
             </p>
             <p>
-              <span className="font-medium">Catégorie:</span> {formData.categorie}
+              <span className="font-medium">Catégorie:</span> Détection automatique (1ère image)
             </p>
             <p>
               <span className="font-medium">Priorité:</span> {formData.priorite}

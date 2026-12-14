@@ -2,6 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import Signalement,Image,MlModel,Prediction,Notification
+from .services.category_apply import apply_category_to_signalement, decide_category
 
 User = get_user_model()
 
@@ -54,15 +55,21 @@ class SignalementSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
     class Meta:
         model = Signalement
-        fields = ['id', 'description', 'localisation', 'status', 'created_at', 'user', 'images', 'uploaded_images']
-        read_only_fields = ['id', 'created_at', 'user']
+        fields = ['id', 'description', 'localisation', 'status', 'created_at', 'user', 'category', 'category_confidence', 'category_needs_review', 'category_source', 'images', 'uploaded_images']
+        read_only_fields = ['id', 'created_at', 'user', 'category', 'category_confidence', 'category_needs_review', 'category_source']
 
     def create(self, validated_data):
         images = validated_data.pop('images', [])
         user = self.context['request'].user
         signalement = Signalement.objects.create(user=user, **validated_data)
+        image_instances = []
         for img in images:
-            Image.objects.create(signalement=signalement, image_url=img)
+            image_instances.append(Image.objects.create(signalement=signalement, image_url=img))
+
+        first_image = image_instances[0] if image_instances else None
+        image_file = images[0] if images else None
+        result = decide_category(image_file)
+        apply_category_to_signalement(signalement, first_image, result)
         return signalement
 
     def update(self, instance, validated_data):
